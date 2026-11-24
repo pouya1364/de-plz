@@ -1,6 +1,6 @@
 {
   "name": "de-plz",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TypeScript library for German postal codes (PLZ) — validation and federal state lookup.",
   "keywords": [
     "plz",
@@ -46,10 +46,10 @@
     "prepublishOnly": "npm run typecheck && npm run test:run && npm run build"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.4",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^2.1.9"
+    "@biomejs/biome": "^2.6.8",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
   },
   "engines": {
     "node": ">=18"
