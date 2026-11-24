@@ -1,6 +1,6 @@
 {
   "name": "de-plz",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "TypeScript library for German postal codes (PLZ) — validation and federal state lookup.",
   "keywords": [
     "plz",

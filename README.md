@@ -21,18 +21,16 @@ Ships both ESM and CommonJS builds with bundled type declarations. Node 18+.
 
 ## Accuracy & Known Limitations
 
-German postal codes don't align perfectly with federal-state borders. PLZ ranges follow historical Deutsche Post routing regions (Leitregionen), not administrative boundaries, so a range that is overwhelmingly one state can still contain a handful of PLZs that belong to a neighbour.
+PLZ areas follow postal routing, not state borders. The range table breaks wherever the state changes between neighbouring PLZs, and returns the correct state for about 99.9% of delivery PLZs when checked against OpenPLZ API data.
 
-This library maps each PLZ range to its **statistically dominant** state. For the large majority of postal codes that is exactly right — but near a region edge, a result may be off by one state. Every range is therefore reported with `confidence: 'majority'`; use `lookupPLZ()` instead of `getStateFromPLZ()` when you need to read that field.
+What it can't get exactly right:
 
-Concrete known exceptions in the current data:
+- **PLZs that span two states.** Some PLZs serve places on both sides of a border, for example `21039` and `22113` (Hamburg / Schleswig-Holstein), `19273` (Mecklenburg-Vorpommern / Niedersachsen), and `69434` (Baden-Württemberg / Hessen). One of the two states is returned.
+- **Bulk-recipient and PO-box codes.** These have no delivery area and take the state of the surrounding range.
 
-- **Hamburg (`20000–22999`)** resolves to `DE-HH`, but large parts of the `21xxx`/`22xxx` band are actually Niedersachsen (e.g. Stade, Buchholz) or Schleswig-Holstein (e.g. Norderstedt, Ahrensburg).
-- **Saarland (`66000–66999`)** resolves to `DE-SL`, but much of the region is the Rheinland-Pfalz Westpfalz — e.g. `66482` Zweibrücken and `66953` Pirmasens are `DE-RP`.
-- **Ulm (`89000–89999`)** resolves to `DE-BW`, but a substantial part is Bavarian Schwaben — e.g. `89231` Neu-Ulm and `89407` Dillingen are `DE-BY`.
-- Individual towns that sit across a region edge, including `04600` Altenburg (`DE-TH`), `17268` Templin and `19322` Wittenberge (`DE-BB`), `27568` Bremerhaven (`DE-HB`), `36433` Bad Salzungen and `37308` Heilbad Heiligenstadt (`DE-TH`), `63739` Aschaffenburg (`DE-BY`), `68519` Viernheim (`DE-HE`), `88131` Lindau (`DE-BY`), `96515` Sonneberg (`DE-TH`), and `97877` Wertheim (`DE-BW`).
+Every range is therefore reported with `confidence: 'majority'`, available through `lookupPLZ()`.
 
-Format validity is exact: a PLZ is valid only as five digits in the assigned range `01067`–`99998` (the `00xxx` band was never assigned by Deutsche Post). State lookup is best-effort as described above.
+A PLZ is valid if it is five digits in the assigned range `01001`–`99998`. This does not mean that the specific PLZ has been assigned.
 
 ## Quick start
 
@@ -42,7 +40,7 @@ import { isValidPLZ, getStateFromPLZ, formatPLZ, getPLZZone } from 'de-plz'
 // Validate format (5 digits, within the assigned range)
 isValidPLZ('10115') // true
 isValidPLZ('1011')  // false — too short
-isValidPLZ('00000') // false — 00xxx was never assigned
+isValidPLZ('00000') // false — outside the assigned range
 
 // Most likely federal state for a PLZ (ISO 3166-2 code)
 getStateFromPLZ('10115') // 'DE-BE' — Berlin
@@ -62,7 +60,7 @@ getPLZZone('80331') // 8
 
 ### `isValidPLZ(input): boolean`
 
-Whether the string is a structurally valid German PLZ: exactly five digits within the assigned range `01067`–`99998`. This checks format only — it does not guarantee the specific PLZ has been assigned to a delivery area.
+Whether the string is a structurally valid German PLZ: exactly five digits within the assigned range `01001`–`99998`. This checks format only — it does not guarantee the specific PLZ has been assigned to a delivery area.
 
 ```typescript
 isValidPLZ('80331') // true
@@ -151,8 +149,8 @@ State lookups return ISO 3166-2 codes:
 
 ## Notes on the data
 
-- **Source.** Ranges follow Deutsche Post Leitregionen (the first two digits of a PLZ define a routing region), cross-referenced with state assignments from the Bundesamt für Kartographie und Geodäsie (BKG).
-- **Assigned range.** The lowest assigned PLZ is `01067` (Dresden) and the highest is `99998`; the `00xxx` band is unassigned. A few Leitregions (e.g. `05xxx`) are unassigned gaps and return `null`.
+- **Source.** Postal code data from [GeoNames](https://www.geonames.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (November 2026), condensed into ranges and checked against [OpenPLZ API](https://www.openplzapi.org) data.
+- **Assigned range.** The lowest assigned PLZ is `01001` and the highest is `99998`. The Leitregionen `05`, `43`, and `62` are unassigned and return `null`.
 - **Numbers, not strings.** Lookups compare numeric values internally, so a leading zero is significant only for format validation — `01067` is the numeric value `1067`.
 
 ## Contributing

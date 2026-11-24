@@ -6,10 +6,9 @@ import { isValidPLZ } from './validate'
  * Look up the most likely federal state for a given PLZ.
  * Returns null if the PLZ is not valid or not found in any range.
  *
- * For ranges with confidence: 'majority' this returns the statistically
- * dominant state. A small number of real-world PLZs within such a range
- * belong to a neighbouring state due to historical postal routing across
- * state borders. See README for known exceptions.
+ * A few PLZs serve places in two states; for those one of the two is returned.
+ * Bulk-recipient and PO-box codes take the state of the surrounding range.
+ * See README for details.
  */
 export function getStateFromPLZ(input: string): GermanState | null {
   if (!isValidPLZ(input)) return null

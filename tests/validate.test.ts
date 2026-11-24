@@ -22,6 +22,17 @@ describe('isValidPLZ', () => {
     expect(isValidPLZ('00999')).toBe(false)
   })
 
+  it('accepts the bulk-recipient codes below the first delivery area', () => {
+    expect(isValidPLZ('01001')).toBe(true)
+    expect(isValidPLZ('01053')).toBe(true)
+    expect(isValidPLZ('01062')).toBe(true)
+  })
+
+  it('rejects values just outside the assigned range', () => {
+    expect(isValidPLZ('01000')).toBe(false)
+    expect(isValidPLZ('99999')).toBe(false)
+  })
+
   it('rejects empty string', () => {
     expect(isValidPLZ('')).toBe(false)
   })

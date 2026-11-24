@@ -5,13 +5,13 @@ const PLZ_PATTERN = /^\d{5}$/
  * Must be exactly 5 digits. Does NOT check whether the PLZ
  * actually exists/is assigned — only format validity.
  *
- * The 00000–00999 range is never assigned by Deutsche Post,
- * so it is excluded. Real PLZs start at 01067 (Dresden).
+ * Assigned PLZs run from 01001 to 99998. The lowest delivery area is
+ * 01067 (Dresden); the codes below it belong to bulk recipients.
  */
 export function isValidPLZ(input: string): boolean {
   if (!PLZ_PATTERN.test(input)) return false
   const num = Number(input)
-  return num >= 1067 && num <= 99998
+  return num >= 1001 && num <= 99998
 }
 
 /**
